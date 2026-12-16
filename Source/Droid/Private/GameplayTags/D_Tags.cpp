@@ -5,13 +5,13 @@ namespace DTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(None, "DTags.None", "Default None Tag.");
 }
 
-namespace DTags::DAbilities
+namespace DTags::Abilities
 {
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(ActivateOnGiven, "DTags.DAbilities.ActivateOnGiven", "Tag for Abilities that should activate immediately once given");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(ActivateOnGiven, "DTags.Abilities.ActivateOnGiven", "Tag for Abilities that should activate immediately once given");
 	
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Primary, "DTags.DAbilities.Primary", "Tag for the Primary Ability");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Secondary, "DTags.DAbilities.Secondary", "Tag for the Secondary Ability");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Tertiary, "DTags.DAbilities.Tertiary", "Tag for the Tertiary Ability");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Primary, "DTags.Abilities.Primary", "Tag for the Primary Ability");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Secondary, "DTags.Abilities.Secondary", "Tag for the Secondary Ability");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Tertiary, "DTags.Abilities.Tertiary", "Tag for the Tertiary Ability");
 }
 
 namespace DTags::Events

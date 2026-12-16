@@ -18,6 +18,8 @@ TArray<AActor*> UD_BlueprintLibrary::HitBoxOverlapTest(AActor* AvatarActor, floa
 	FCollisionQueryParams QueryParams;
 	QueryParams.AddIgnoredActor(AvatarActor);
 	
+	// Only look for Pawns. The query uses the Visibility channel, which the engine's Pawn collision profile ignores by default:
+	// this works because the profile is changed to block it in the project's collision settings (DefaultEngine.ini).
 	FCollisionResponseParams ResponseParams;
 	ResponseParams.CollisionResponse.SetAllChannels(ECR_Ignore);
 	ResponseParams.CollisionResponse.SetResponse(ECC_Pawn, ECR_Block);
@@ -35,6 +37,7 @@ TArray<AActor*> UD_BlueprintLibrary::HitBoxOverlapTest(AActor* AvatarActor, floa
 	TArray<AActor*> ActorsHit;
 	for (const FOverlapResult& Result : OverlapResults)
 	{
+		// There's one result per component, so the same actor can show up more than once (hence AddUnique)
 		AD_BaseCharacter* BaseCharacter = Cast<AD_BaseCharacter>(Result.GetActor());
 		if (!IsValid(BaseCharacter)) continue;
 		if (!BaseCharacter->IsAlive()) continue;
@@ -69,6 +72,7 @@ void UD_BlueprintLibrary::DrawHitBoxOverlapDebugs(const UObject* WorldContextObj
 
 EHitDirection UD_BlueprintLibrary::GetHitDirection(const FVector& TargetForward, const FVector& ToInstigator)
 {
+	// Both vectors are normalized, so Dot is the cosine of the angle between them: 0.5 is 60 degrees from the front, -0.5 is 60 from the back
 	const float Dot = FVector::DotProduct(TargetForward, ToInstigator);
 	if (Dot < -.5f)
 	{
@@ -77,6 +81,7 @@ EHitDirection UD_BlueprintLibrary::GetHitDirection(const FVector& TargetForward,
 	if (Dot < .5f)
 	{
 		// Either Left or Right
+		// Dot can't tell left from right, but the cross product points up if the instigator is to the right, and down if to the left
 		const FVector Cross = FVector::CrossProduct(TargetForward, ToInstigator);
 		if (Cross.Z < 0.f)
 		{
@@ -143,6 +148,7 @@ void UD_BlueprintLibrary::SendDamageEventToPlayer(AActor* Target, const TSubclas
 		const UD_AttributeSet* AttributeSet = Cast<UD_AttributeSet>(PlayerCharacter->GetAttributeSet());
 		if (!IsValid(AttributeSet)) return;
 	
+		// The damage isn't applied yet, so check in advance whether it will kill the target
 		const bool bLethal = AttributeSet->GetHealth() - Damage <= 0.f;
 		EventTag = bLethal ? DTags::Events::Player::Death : DTags::Events::Player::HitReact;
 	}
@@ -154,6 +160,7 @@ void UD_BlueprintLibrary::SendDamageEventToPlayer(AActor* Target, const TSubclas
 	const FGameplayEffectContextHandle ContextHandle = TargetASC->MakeEffectContext();
 	const FGameplayEffectSpecHandle SpecHandle = TargetASC->MakeOutgoingSpec(DamageEffect, 1.f, ContextHandle);
 	
+	// Negative, because the effect adds this value to Health
 	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, DataTag, -Damage);
 	
 	TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
@@ -194,6 +201,7 @@ TArray<AActor*> UD_BlueprintLibrary::ApplyKnockback(AActor* AvatarActor, const T
 		
 		if (bDrawDebugs) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("LaunchForce: %f"), LaunchForce));
 		
+		// Horizontal direction away from the avatar, tilted upwards by RotationAngle around its right vector
 		ToHitActor.Z = 0.f;
 		FVector KnockbackForce = ToHitActor.GetSafeNormal();
 		

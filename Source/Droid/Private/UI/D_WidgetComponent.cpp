@@ -15,6 +15,7 @@ void UD_WidgetComponent::BeginPlay()
 	InitAbilitySystemData();
 	if (!IsASCInitialized())
 	{
+		// Happens for players when the PlayerState (which has the ASC) isn't available yet, e.g. it hasn't replicated to the client
 		DroidCharacter->OnASCInitialized.AddDynamic(this, &ThisClass::OnASCInitialized);
 		return;
 	}
@@ -77,6 +78,7 @@ void UD_WidgetComponent::BindToAttributeChanges()
 	{
 		BindWidgetToAttributeChanges(GetUserWidgetObject(), Pair);	// for checking the owned widget object
 		
+		// For the widgets inside of it. Doesn't look inside of nested User Widgets
 		GetUserWidgetObject()->WidgetTree->ForEachWidget([this, &Pair](UWidget* ChildWidget)
 			{
 				BindWidgetToAttributeChanges(ChildWidget, Pair);

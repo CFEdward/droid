@@ -47,8 +47,11 @@ void AD_PlayerCharacter::PossessedBy(AController* NewController)
 
 	if (!IsValid(GetAbilitySystemComponent()) || !HasAuthority()) return;
 
+	// Owner = PlayerState (holds the ASC), Avatar = this character (its physical representation)
 	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(), this);
 	OnASCInitialized.Broadcast(GetAbilitySystemComponent(), GetAttributeSet());
+	// This runs on every possession while the ASC stays on the PlayerState, so possessing again would grant the abilities
+	// a second time. The respawn logic avoids this by reusing the same pawn
 	GiveStartupAbilities();
 	InitializeAttributes();
 	
@@ -61,6 +64,7 @@ void AD_PlayerCharacter::OnRep_PlayerState()
 
 	if (!IsValid(GetAbilitySystemComponent())) return;
 
+	// Clients have to set the actor info too, the server's call doesn't do it for them
 	GetAbilitySystemComponent()->InitAbilityActorInfo(GetPlayerState(), this);
 	OnASCInitialized.Broadcast(GetAbilitySystemComponent(), GetAttributeSet());
 	

@@ -7,7 +7,7 @@
 #include "GameplayTags/D_Tags.h"
 #include "Net/UnrealNetwork.h"
 
-void UD_AttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+void UD_AttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
@@ -26,6 +26,9 @@ void UD_AttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallback
 	
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute() && GetHealth() <= 0.f)
 	{
+		// The event is sent to the killer (effect instigator), while Payload.Instigator carries the actor that was killed
+		// The instigator comes from the effect context, so it's only the real killer if the context was made by the killer's ASC
+		// This runs for every effect that changes Health while it's at or below 0, not just for the killing blow
 		FGameplayEventData Payload;
 		Payload.Instigator = Data.Target.GetAvatarActor();
 		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(
@@ -53,6 +56,8 @@ void UD_AttributeSet::OnRep_AttributesInitialized()
 	}
 }
 
+// GAMEPLAYATTRIBUTE_REPNOTIFY hands the replicated base value to the ASC, which reapplies any predicted modifiers
+// on top of it and broadcasts the attribute change delegates. Needed for every replicated attribute
 void UD_AttributeSet::OnRep_Health(const FGameplayAttributeData& OldValue)
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(ThisClass, Health, OldValue);

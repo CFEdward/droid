@@ -15,11 +15,11 @@ AD_BaseCharacter::AD_BaseCharacter()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	// Tick and refresh bone transforms whether rendered or not - for bone updates on a dedicated server
+	// Tick and refresh bone transforms whether rendered or not for bone updates on a server
 	GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 }
 
-void AD_BaseCharacter::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+void AD_BaseCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
@@ -41,9 +41,12 @@ void AD_BaseCharacter::InitializeAttributes() const
 {
 	ensureMsgf(IsValid(InitializeAttributesEffect), TEXT("InitializeAttributesEffect not set."));
 
+	// Usual way of applying an effect: context (who caused it) -> spec (effect + level) -> apply
+	// Here the character is both the source and the target
 	const FGameplayEffectContextHandle ContextHandle = GetAbilitySystemComponent()->MakeEffectContext();
 	const FGameplayEffectSpecHandle SpecHandle = GetAbilitySystemComponent()->MakeOutgoingSpec(InitializeAttributesEffect, 1.f, ContextHandle);
 	GetAbilitySystemComponent()->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	// The effect is instant, so the attributes already have their starting values at this point
 	Cast<UD_AttributeSet>(GetAttributeSet())->PostAttributesInitialized();
 }
 

@@ -11,16 +11,18 @@ struct FInputActionValue;
 class UInputAction;
 class UInputMappingContext;
 
+/**
+ * Binds Enhanced Input to movement and abilities
+ * Abilities are activated by Gameplay Tag, so this class doesn't need to know which ability classes the character has
+ */
 UCLASS()
 class DROID_API AD_PlayerController : public APlayerController
 {
 	GENERATED_BODY()
 
 protected:
-
-	/** PlayerController Parent **/
+	
 	virtual void SetupInputComponent() override;
-	/** end PlayerController Parent **/
 	
 private:
 
@@ -29,12 +31,18 @@ private:
 	void Look(const FInputActionValue& Value);
 	void Move(const FInputActionValue& Value);
 
+	/** Ability input. Each one activates the ability with the matching DTags.Abilities tag */
 	void Primary();
 	void Secondary();
 	void Tertiary();
 	
+	/** Whether the controlled pawn is a living AD_BaseCharacter. False if there is no pawn */
 	bool IsAlive() const;
 	
+	/**
+	 * Tries to activate all the granted abilities that have the tag in their asset tags. Does nothing if the character is dead
+	 * Costs, cooldowns and blocking tags are checked by the ability itself
+	 */
 	void ActivateAbility(const FGameplayTag& AbilityTag) const;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Droid|Input")

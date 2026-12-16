@@ -32,6 +32,7 @@ void UD_Task_AttributeChange::EndTask()
 		ASC->GetGameplayAttributeValueChangeDelegate(AttributeToListenFor).RemoveAll(this);
 	}
 	
+	// Async actions are kept alive by the Blueprint graph that created them, this releases that reference
 	SetReadyToDestroy();
 	MarkAsGarbage();
 }

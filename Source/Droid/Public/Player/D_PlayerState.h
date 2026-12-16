@@ -10,6 +10,10 @@
 class UAttributeSet;
 class UAbilitySystemComponent;
 
+/**
+ * Owns the player's Ability System Component and Attribute Set, so they persist independently of the pawn
+ * AD_PlayerCharacter is the avatar and forwards its getters to this class
+ */
 UCLASS()
 class DROID_API AD_PlayerState : public APlayerState, public IAbilitySystemInterface
 {
@@ -18,18 +22,18 @@ class DROID_API AD_PlayerState : public APlayerState, public IAbilitySystemInter
 public:
 	
 	AD_PlayerState();
-
-	/** AbilitySystem Interface */
+	
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
-	/** end AbilitySystem Interface */
 	
 	FORCEINLINE UAttributeSet* GetAttributeSet() const { return AttributeSet; }
 	
 private:
 
+	/** Its actor info is set by AD_PlayerCharacter */
 	UPROPERTY(VisibleAnywhere, Category = "Droid|Abilities")
 	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	
+	/** Registered automatically with the ASC, because it's a subobject of the same actor */
 	UPROPERTY()
 	TObjectPtr<UAttributeSet> AttributeSet;
 };

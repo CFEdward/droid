@@ -13,6 +13,8 @@ AD_EnemyCharacter::AD_EnemyCharacter()
 
 	AbilitySystemComponent = CreateDefaultSubobject<UD_AbilitySystemComponent>("AbilitySystemComponent");
 	AbilitySystemComponent->SetIsReplicated(true);
+	// Minimal: active Gameplay Effects aren't replicated, but tags, cues and attributes still are
+	// Enough for AI, since no client owns an enemy and needs to predict its effects
 	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Minimal);
 	
 	AttributeSet = CreateDefaultSubobject<UD_AttributeSet>("AttributeSet");
@@ -24,6 +26,7 @@ void AD_EnemyCharacter::BeginPlay()
 
 	if (!IsValid(GetAbilitySystemComponent())) return;
 
+	// The enemy is both the owner and the avatar. Must be done on server and clients, before anything else uses the ASC
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);
 	OnASCInitialized.Broadcast(GetAbilitySystemComponent(), GetAttributeSet());
 	
@@ -32,6 +35,7 @@ void AD_EnemyCharacter::BeginPlay()
 	GiveStartupAbilities();
 	InitializeAttributes();
 	
+	// Only bound on the server, clients get the result through the replicated alive state
 	GetAbilitySystemComponent()->GetGameplayAttributeValueChangeDelegate(UD_AttributeSet::GetHealthAttribute()).AddUObject(this, &ThisClass::OnHealthChanged);
 }
 
@@ -64,5 +68,6 @@ void AD_EnemyCharacter::EnableMovementOnLanded(const FHitResult& HitResult)
 	bIsBeingLaunched = false;
 	LandedDelegate.RemoveAll(this);
 	
+	// The launch interrupted whatever the enemy was doing, so let the search ability continue
 	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(this, DTags::Events::Enemy::EndAttack, FGameplayEventData());
 }

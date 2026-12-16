@@ -31,6 +31,7 @@ void AD_PlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ThisClass::Look);
 	EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ThisClass::Move);
 
+	// Primary uses Triggered, so it can keep attacking while the input is held. The others activate once per press
 	EnhancedInputComponent->BindAction(PrimaryAction, ETriggerEvent::Triggered, this, &ThisClass::Primary);
 	EnhancedInputComponent->BindAction(SecondaryAction, ETriggerEvent::Started, this, &ThisClass::Secondary);
 	EnhancedInputComponent->BindAction(TertiaryAction, ETriggerEvent::Started, this, &ThisClass::Tertiary);
@@ -78,17 +79,17 @@ void AD_PlayerController::Move(const FInputActionValue& Value)
 
 void AD_PlayerController::Primary()
 {
-	ActivateAbility(DTags::DAbilities::Primary);
+	ActivateAbility(DTags::Abilities::Primary);
 }
 
 void AD_PlayerController::Secondary()
 {
-	ActivateAbility(DTags::DAbilities::Secondary);
+	ActivateAbility(DTags::Abilities::Secondary);
 }
 
 void AD_PlayerController::Tertiary()
 {
-	ActivateAbility(DTags::DAbilities::Tertiary);
+	ActivateAbility(DTags::Abilities::Tertiary);
 }
 
 bool AD_PlayerController::IsAlive() const
@@ -102,6 +103,7 @@ void AD_PlayerController::ActivateAbility(const FGameplayTag& AbilityTag) const
 {
 	if (!IsAlive()) return;
 	
+	// Works through IAbilitySystemInterface, so it doesn't matter that the player's ASC is on the PlayerState
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn());
 	if (!IsValid(ASC)) return;
 

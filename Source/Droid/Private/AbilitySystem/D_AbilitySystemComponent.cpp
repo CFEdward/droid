@@ -17,6 +17,9 @@ void UD_AbilitySystemComponent::OnRep_ActivateAbilities()
 {
 	Super::OnRep_ActivateAbilities();
 	
+	// On clients, OnGiveAbility can run before the actor info (owner/avatar) is set, in which case the activation fails
+	// Trying again here covers that. Abilities that are already running simply refuse the second activation
+	// The lock is needed because activating an ability can add/remove abilities while we iterate over them
 	ABILITYLIST_SCOPE_LOCK();
 	for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
 	{
@@ -31,6 +34,7 @@ void UD_AbilitySystemComponent::SetAbilityLevel(const TSubclassOf<UGameplayAbili
 	if (FGameplayAbilitySpec* AbilitySpec = FindAbilitySpecFromClass(AbilityClass))
 	{
 		AbilitySpec->Level = Level;
+		// Specs live in a fast array, so a change only replicates if the spec is marked dirty
 		MarkAbilitySpecDirty(*AbilitySpec);
 	}
 }
@@ -42,6 +46,7 @@ void UD_AbilitySystemComponent::AddToAbilityLevel(const TSubclassOf<UGameplayAbi
 	if (FGameplayAbilitySpec* AbilitySpec = FindAbilitySpecFromClass(AbilityClass))
 	{
 		AbilitySpec->Level += Level;
+		// Specs live in a fast array, so a change only replicates if the spec is marked dirty
 		MarkAbilitySpecDirty(*AbilitySpec);
 	}
 }
@@ -50,8 +55,9 @@ void UD_AbilitySystemComponent::HandleAutoActivatedAbility(const FGameplayAbilit
 {
 	for (const FGameplayTag& Tag : AbilitySpec.Ability->GetAssetTags())
 	{
-		if (Tag.MatchesTagExact(DTags::DAbilities::ActivateOnGiven))
+		if (Tag.MatchesTagExact(DTags::Abilities::ActivateOnGiven))
 		{
+			// Respects the ability's Net Execution Policy, so this can be called on both server and client
 			TryActivateAbility(AbilitySpec.Handle);
 			return;
 		}

@@ -31,6 +31,7 @@ void AD_Projectile::NotifyActorBeginOverlap(AActor* OtherActor)
 	FGameplayEventData Payload;
 	Payload.Instigator = GetOwner();
 	Payload.Target = PlayerCharacter;
+	// DTags::None = no override, so the event is either HitReact or Death depending on the player's health
 	UD_BlueprintLibrary::SendDamageEventToPlayer(PlayerCharacter, DamageEffect, Payload, DTags::SetByCaller::Projectile, Damage, DTags::None);
 	
 	Destroy();
