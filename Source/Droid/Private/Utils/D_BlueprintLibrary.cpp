@@ -200,7 +200,10 @@ TArray<AActor*> UD_BlueprintLibrary::ApplyKnockback(AActor* AvatarActor, const T
 		}
 		
 		if (bDrawDebugs) GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("LaunchForce: %f"), LaunchForce));
-		
+
+		// A zero launch never leaves the ground, so Landed would never fire and an enemy would stay "being launched" forever
+		if (LaunchForce <= KINDA_SMALL_NUMBER) continue;
+
 		// Horizontal direction away from the avatar, tilted upwards by RotationAngle around its right vector
 		ToHitActor.Z = 0.f;
 		FVector KnockbackForce = ToHitActor.GetSafeNormal();
