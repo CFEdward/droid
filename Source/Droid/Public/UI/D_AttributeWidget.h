@@ -42,4 +42,8 @@ public:
 	/** Maximum of the attribute. Must match the value for that key in UD_WidgetComponent::AttributeMap */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Droid|Attributes")
 	FGameplayAttribute MaxAttribute;
+
+	/** If true, the widget is collapsed while the attribute is at its maximum */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Droid|Attributes")
+	bool bHideWhenFull{false};
 };
